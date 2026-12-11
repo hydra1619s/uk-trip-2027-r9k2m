@@ -391,7 +391,7 @@ const DAYS = [
     id: 'd8', n: 8, date: '2027-01-29', dow: '五', city: 'york', wake: 'york', sleep: 'manchester',
     title: '火車去曼城', summary: '11:21 約克開，Victoria 落車再轉電車',
     wx: ['york', 'manchester'], mealPlan: openMeal,
-    warn: '你選了在 Manchester Victoria 落車，再轉電車去 Piccadilly。到達時間未填時：你之前記過 13:03，公開時刻這班大約 12:37 經 Victoria。以張飛為準。',
+    warn: '你選了在 Manchester Victoria 落車，再轉電車去 Piccadilly。到達時間未填時：你之前記過 13:03；而家公開時刻這班大約 12:40 經 Victoria，之後去 Piccadilly 同機場。12月13日新時間表可能再差幾分鐘。以張飛為準。',
     blocks: [
       { time: '09:20', text: '出門。星期五早餐只到 10:00，先吃再走。約克站行路大約 15 分鐘，的士大約 5 分鐘。' },
       { time: '11:21', text: '約克開。在 Manchester Victoria 落車。到達：{{yorkArr}}。這班其後會繼續去 Piccadilly 同機場；你的走法是 Victoria 落車。' },
@@ -413,7 +413,7 @@ const DAYS = [
     wx: ['manchester'], mealPlan: openMeal,
     blocks: [
       { time: '10:00', text: '國家足球博物館，Cathedral Gardens。10:00–17:00，最後入場 16:00。兩張未買。官網預售成人 £16，門口 £18。' },
-      { time: '13:30', text: '科學與工業博物館，Liverpool Road, Castlefield。10:00–17:00。免費但要領票，未領。Air and Space Hall 已永久關閉，部分展廳施工中。' }
+      { time: '13:30', text: '科學與工業博物館。正門在 Lower Byrom Street 的 New Warehouse，地址 Liverpool Road, M3 4FP。10:00–17:00。免費，建議先領票，現場也可進但可能要排。Air and Space Hall 已永久關閉，部分展廳施工中。' }
     ],
     routeTitle: '酒店 → 足球博物館 → 科學博物館',
     route: '電車去 Victoria，大約 9 分鐘，再行 2 分鐘到足球博物館。由那裡行去科學博物館大約 20–25 分鐘。回程可在 Deansgate-Castlefield 搭往 Piccadilly 的電車。',
@@ -422,7 +422,7 @@ const DAYS = [
       { id: 'd9s1', title: '先確認兩張票', text: '足球博物館未買。科學博物館免費票未領。星期六早餐 7:00 開始。', links: [{ label: '足球博物館', href: 'https://nationalfootballmuseum.com/visit-us/' }, { label: '科學博物館', href: 'https://www.scienceandindustrymuseum.org.uk/visit' }] },
       { id: 'd9s2', title: '去足球博物館', text: 'Piccadilly 電車站上車前拍卡，往 Victoria。落 Victoria 再拍卡。行 2 分鐘到 Cathedral Gardens 的 Urbis 大樓。10:00 開門。' },
       { id: 'd9s3', title: '午餐未定', text: '看完再去 Castlefield。這餐未定。' },
-      { id: 'd9s4', title: '科學與工業博物館', text: '由足球博物館行大約 20–25 分鐘到 Liverpool Road。13:30 這格仍然用得。出示免費票。部分展廳關閉。' },
+      { id: 'd9s4', title: '科學與工業博物館', text: '由足球博物館行大約 20–25 分鐘。正門在 Lower Byrom Street，不是已關閉的 1830 車站入口。13:30 這格仍然用得。免費，建議先領票。部分展廳關閉，Air and Space Hall 已永久關閉。' },
       { id: 'd9s5', title: '回 Piccadilly', text: '行去 Deansgate-Castlefield，搭車頭寫 Piccadilly 的電車。上車拍、落車再拍。' }
     ]
   },
@@ -436,32 +436,32 @@ const DAYS = [
       { time: '16:30', text: '曼城對阿仙奴，伊蒂哈德，開波。兩張已訂。座位：{{matchSeat}}。' }
     ],
     routeTitle: '酒店 → Etihad Campus',
-    route: 'Piccadilly 電車站，車頭 Ashton-under-Lyne，下一站 New Islington，落 Etihad Campus。車程大約 7 分鐘。連等車同行去球場，預算 20–25 分鐘。完場同一條線返 Piccadilly，車頭 Eccles，下一站 Holt Town。',
+    route: 'Piccadilly 電車站，車頭寫 Etihad Campus 或 Ashton-under-Lyne。下一站 New Islington，再經 Holt Town，落 Etihad Campus。車程大約 7 分鐘。連等車同行去球場，預算 20–25 分鐘。完場回程下一站要係 Holt Town，車頭可能寫 Altrincham、Eccles 或 MediaCityUK。坐到 Piccadilly。',
     pay: '電車拍上又拍落。入場用球票。',
     steps: [
       { id: 'd10s1', title: '上午留白', text: '早餐在酒店。午餐未定。14:30 前吃完並出門。' },
       { id: 'd10s2', title: '寫低座位', text: '兩張票已訂。座位同閘口：{{matchSeat}}。把確認信上的閘口寫在下面，到時不用翻郵件。' },
-      { id: 'd10s3', title: '14:30 搭電車', text: '入 Piccadilly 站跟 Metrolink。車頭要寫 Ashton-under-Lyne。下一站 New Islington 就啱。落 Etihad Campus。\n上車前拍卡，落車再拍同一張。兩人各拍各的。比賽日會很擠。' },
+      { id: 'd10s3', title: '14:30 搭電車', text: '入 Piccadilly 站跟 Metrolink。車頭寫 Etihad Campus 或 Ashton-under-Lyne 都去球場。星期日有班次以 Etihad Campus 為終點，車頭不會寫 Ashton。\n下一站要係 New Islington，然後 Holt Town，再落 Etihad Campus。\n上車前拍卡，落車再拍同一張。兩人各拍各的。比賽日會很擠。' },
       { id: 'd10s4', title: '行去球場', text: '由 Etihad Campus 行去伊蒂哈德大約 5–10 分鐘。16:30 開波。出示兩張球票。' },
-      { id: 'd10s5', title: '完場回酒店', text: '電車往市區，車頭 Eccles。下一站 Holt Town。坐到 Piccadilly，落車再拍卡。晚餐未定。' }
+      { id: 'd10s5', title: '完場回酒店', text: '回程下一站要係 Holt Town。車頭可能寫 Altrincham、Eccles 或 MediaCityUK，這些都經 Piccadilly。坐到 Piccadilly，落車再拍卡。晚餐未定。' },
     ]
   },
   {
     id: 'd11', n: 11, date: '2027-02-01', dow: '一', city: 'manchester', wake: 'manchester', sleep: 'manchester',
     title: '球場導賞', summary: '未買。開始 {{tourTime}}，出門 {{tourLeave}}',
     wx: ['manchester'], mealPlan: openMeal,
-    warn: '2月1日星期一的球場導賞未買。星期一常見時段是 10:00 或 11:00。買好後把時間寫低，出門時間會自動改。',
+    warn: '2月1日星期一的球場導賞未買。時間以 mancity.com 當日場次為準。買好後把時間寫低，出門時間會自動改。',
     blocks: [
       { time: '{{tourLeave}}', text: '出門。導賞 {{tourTime}}。{{tourGate}} 前到 M-Gate。導賞大約 75 分鐘。' }
     ],
     routeTitle: '酒店 → Etihad Campus → M-Gate',
-    route: '同球賽一樣：Piccadilly 電車，車頭 Ashton-under-Lyne，落 Etihad Campus。導賞由南看台 M-Gate 開始，要早大約 15 分鐘到。',
+    route: '同球賽一樣：Piccadilly 電車，車頭 Etihad Campus 或 Ashton-under-Lyne，下一站 New Islington，落 Etihad Campus。導賞由南看台 M-Gate 開始，要早大約 15 分鐘到。',
     pay: '電車拍上又拍落。導賞票未買。',
     steps: [
       { id: 'd11s1', title: '先買票並寫時間', text: '未買。去官網看 2月1日星期一有哪些時段。買好後在下面寫開始時間。', links: [{ label: '曼城導賞', href: 'https://www.mancity.com/tours' }] },
       { id: 'd11s2', title: '出門', text: '出門 {{tourLeave}}。到達 M-Gate {{tourGate}}。導賞開始 {{tourTime}}。星期一早餐 6:00 開始。' },
-      { id: 'd11s3', title: '電車', text: 'Piccadilly 上車前拍卡。車頭 Ashton-under-Lyne，下一站 New Islington，落 Etihad Campus，再拍卡。' },
-      { id: 'd11s4', title: 'M-Gate', text: '南看台 M-Gate 集合。導賞大約 75 分鐘。早 15 分鐘到。看完原路回 Piccadilly：車頭 Eccles，下一站 Holt Town。' }
+      { id: 'd11s3', title: '電車', text: 'Piccadilly 上車前拍卡。車頭 Etihad Campus 或 Ashton-under-Lyne，下一站 New Islington，落 Etihad Campus，再拍卡。' },
+      { id: 'd11s4', title: 'M-Gate', text: '南看台 M-Gate 集合。導賞大約 75 分鐘。早 15 分鐘到。看完回 Piccadilly：下一站 Holt Town。車頭可能寫 Altrincham、Eccles 或 MediaCityUK。' }
     ]
   },
   {
@@ -556,7 +556,7 @@ function tokens() {
     tourTime: tour || '未定',
     tourLeave: tour ? minus(tour, 45) : '未定',
     tourGate: tour ? minus(tour, 15) : '未定',
-    yorkArr: york || '對張飛（你記過 13:03；公開時刻約 12:37）',
+    yorkArr: york || '對張飛（你記過 13:03；公開時刻約 12:40）',
     matchSeat: seat || '未填，對確認信'
   };
 }
