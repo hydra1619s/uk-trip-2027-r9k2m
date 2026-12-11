@@ -245,16 +245,18 @@ const DAYS = [
     title: '落地倫敦', summary: '17:20 希思羅落地，Elizabeth line 去 Tower Hill',
     wx: ['london'],
     mealPlan: { breakfast: 'plane', lunch: 'plane', dinner: 'open' },
+    warn: '持香港特區護照：希思羅 3 號客運大樓去有職員的櫃檯，不要排 eGates。有 ETA 也不能因此走 eGates。英國公民護照可以；單持 BNO 不行。邊境部隊 2026-12-11 的規定。',
     blocks: [
       { time: '17:20', text: 'CX239 落到希思羅 3 號客運大樓。香港 10:40 由 1 號客運大樓開。兩人。' },
+      { time: '入境', text: '香港特區護照走有職員的 Border Force 櫃檯。eGates 不接受香港特區護照。' },
       { time: '之後', text: 'Elizabeth line 到 Liverpool Street，轉 Circle line 兩站到 Tower Hill，再行 5–6 分鐘到酒店。' },
-      { time: '19:15', text: '如果飛機準時，入到酒店大約 19:15–20:00，視乎入境同行李。入住 15:00 已經開始，房間可以入。' }
+      { time: '19:15', text: '如果飛機準時而且櫃檯隊不長，入到酒店大約 19:15–20:00。有職員櫃檯可能更久。入住 15:00 已經開始，房間可以入。' }
     ],
     routeTitle: '希思羅 T3 → 酒店',
     route: 'Elizabeth line（車頭 Abbey Wood 或 Shenfield）到 Liverpool Street，站內轉 Circle line。下一站 Aldgate，再落 Tower Hill。行去 7 Pepys Street。出關後大約 50–70 分鐘。',
     pay: '兩人各拍自己一張卡，入閘出閘同一張',
     steps: [
-      { id: 'd1s1', title: '入境', text: '跟 Arrivals。香港特區護照多數可以走 eGates，兩人各自過閘。' },
+      { id: 'd1s1', title: '入境：去有職員的櫃檯', text: '跟 Arrivals。持香港特區護照的兩人去有職員的 Border Force 櫃檯，不要排 eGates。\n3 號客運大樓有 eGates，但資格全國統一，沒有給香港特區護照的例外。護照封面有晶片只是必要條件。\n可以直接用 eGates 的，是英國或愛爾蘭公民，以及持有效入境資格（ETA、eVisa 或數碼豁免紀錄）、且國籍屬於歐盟、澳洲、加拿大、冰島、日本、列支敦士登、新西蘭、挪威、新加坡、南韓、瑞士或美國的人。香港特區護照不在這份名單。有 ETA 也不能因此走 eGates。\n只有已成為 Registered Traveller 正式會員、護照有晶片、年滿 8 歲且身高至少 120 厘米，才可以用 eGates。申請人須年滿 18 歲，並持合資格簽證，或在過去 24 個月以合資格護照入境英國至少 4 次。\n英國公民護照可以走 eGates。單持 BNO 不行，BNO 不是英國公民護照。\n規定以英國邊境部隊 2026-12-11 的更新為準。' },
       { id: 'd1s2', title: '取行李', text: '在 3 號客運大樓行李廳看 CX239 的轉盤。' },
       { id: 'd1s3', title: '找 Elizabeth line', text: '出到大堂跟紫色 Elizabeth line。車站在 2 號同 3 號客運大樓中間，由行李廳行大約 10 分鐘。' },
       { id: 'd1s4', title: '入閘', text: '每人拍自己一張卡（手機或銀行卡）。之後每一次出閘都用返同一張。手機入閘就繼續用手機，不要改用手錶或實體卡。' },
