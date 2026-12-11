@@ -277,7 +277,7 @@ const DAYS = [
     route: 'Tower Hill 搭 District 或 Circle，下一站 Monument，直達 South Kensington。車站有行人隧道去博物館，大約 5 分鐘。回程下一站要係 Sloane Square，坐到 Tower Hill。',
     pay: '拍卡，每人自己一張',
     steps: [
-      { id: 'd2s1', title: '早餐後 9:10 出門', text: 'City Cafe。星期六 7:00–11:00。另購，除非訂單已包早餐。' },
+      { id: 'd2s1', title: '早餐後 9:10 出門', text: 'City Cafe。星期六 7:00–11:00。' },
       { id: 'd2s2', title: 'Tower Hill 入閘', text: '搭 District 或 Circle。下一站要係 Monument。\n如果下一站係 Aldgate，係反方向。直達 South Kensington，大約 25–30 分鐘。' },
       { id: 'd2s3', title: '出閘去博物館', text: 'South Kensington 出閘，再拍同一張卡。跟行人隧道去 Natural History Museum。10:00 開門，出示兩人的時段票。' },
       { id: 'd2s4', title: '回酒店', text: '原站搭返 District 或 Circle。下一站要係 Sloane Square。坐到 Tower Hill 出閘。' }
@@ -380,7 +380,7 @@ const DAYS = [
     route: '兩段都是行路。大教堂大約 10 分鐘。博物館大約 25–30 分鐘，預算不要用 15 分鐘。',
     pay: '行路。大教堂要門票。博物館免費。',
     steps: [
-      { id: 'd7s1', title: '早餐', text: "Tower's Restaurant。星期四 7:00–10:00。另購，除非訂單已包。" },
+      { id: 'd7s1', title: '早餐', text: "Tower's Restaurant。星期四 7:00–10:00。" },
       { id: 'd7s2', title: '9:15 行去大教堂', text: '大約 10 分鐘。9:30 開門。兩張票未買就先買。', links: [{ label: '大教堂官網', href: 'https://yorkminster.org/visit/' }] },
       { id: 'd7s3', title: '午餐未定', text: '看完再去博物館。中間這餐未定。' },
       { id: 'd7s4', title: '行去鐵路博物館', text: '由大教堂或酒店出發大約 25–30 分鐘。跟 Leeman Road / National Railway Museum 指示。入口因工程可能改道。', links: [{ label: '博物館交通', href: 'https://www.railwaymuseum.org.uk/visit/travel-information' }] },
@@ -683,7 +683,7 @@ function mealBlock(day, key, label) {
   if (plan === 'hotel') {
     const h = HOTELS[day.wake];
     const hrs = isWeekend(day.date) ? h.weekend : h.week;
-    return `<section class="meal set"><div class="who"><strong>${label}</strong><span class="flag ok">已定</span></div><p>${esc(h.place)} · ${esc(hrs)}</p><p class="muted">在${esc(h.name)}。官網寫早餐另購，除非你的訂單已包。</p></section>`;
+    return `<section class="meal set"><div class="who"><strong>${label}</strong><span class="flag ok">已定</span></div><p>${esc(h.place)} · ${esc(hrs)}</p><p class="muted">在${esc(h.name)}。</p></section>`;
   }
   const val = store.meals[id] || '';
   const flag = val.trim() ? '<span class="flag ok">已寫</span>' : '<span class="flag open">未定</span>';
