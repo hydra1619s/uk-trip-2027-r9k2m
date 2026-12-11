@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101c18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex, nofollow">
+<title>英國 2027</title>
+<style>
+:root {
+  --board: #101c18;
+  --board-2: #1a2c26;
+  --amber: #f0b429;
+  --paper: #f3ecdf;
+  --card: #fffaf3;
+  --ink: #1c1916;
+  --muted: #5e564c;
+  --line: #e3d8c6;
+  --ok: #1d6b45;
+  --ok-bg: #e5f2ea;
+  --todo: #9c341f;
+  --todo-bg: #f8e6e1;
+  --open: #8a5a12;
+  --open-bg: #f8efd8;
+  --london: #1d4e57;
+  --york: #8a6232;
+  --manchester: #72243f;
+  --warn-bg: #f8e7d2;
+  --warn: #6d3a12;
+  --shadow: 0 8px 24px rgba(28, 25, 22, 0.06);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: #e7dfd0;
+  color: var(--ink);
+  font-family: "PingFang HK", "PingFang TC", "Noto Sans CJK TC", "Heiti TC", sans-serif;
+  font-size: 16.5px;
+  line-height: 1.55;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+.app { width: min(480px, 100%); min-height: 100vh; margin: 0 auto; background: var(--paper); position: relative; }
+.board {
+  background: radial-gradient(1200px 280px at 10% -20%, #24483a, transparent 50%), var(--board);
+  color: #f3ead7;
+  padding: calc(18px + env(safe-area-inset-top)) 18px 18px;
+}
+.kicker { letter-spacing: 0.14em; font-size: 12px; opacity: 0.72; margin: 0; }
+.board h1 { font-size: 28px; line-height: 1.2; margin: 6px 0 8px; font-weight: 650; }
+.lede { margin: 0; color: var(--amber); font-variant-numeric: tabular-nums; font-size: 18px; }
+.sub { margin: 6px 0 0; color: #d9d0c2; font-size: 14.5px; }
+.wx { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.wx.one, .wx.two { grid-template-columns: 1fr 1fr; }
+.wx.one { grid-template-columns: 1fr; }
+.wx article {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 8px 10px;
+  min-height: 78px;
+}
+.wx .city { font-size: 12px; letter-spacing: 0.08em; opacity: 0.7; }
+.wx .temp { font-size: 26px; font-variant-numeric: tabular-nums; color: var(--amber); line-height: 1.15; }
+.wx .meta, .wx .empty { font-size: 12.5px; color: #ddd4c6; }
+.paper .wx article { background: var(--card); border: 1px solid var(--line); color: var(--ink); }
+.paper .wx .temp { color: var(--london); }
+.paper .wx .city, .paper .wx .meta, .paper .wx .empty { color: var(--muted); opacity: 1; }
+.paper .sub { color: var(--muted); }
+.paper { padding: 14px 14px 108px; }
+.cta {
+  display: flex; justify-content: space-between; gap: 12px; align-items: center;
+  margin-top: 14px; background: var(--amber); color: #241804; text-decoration: none;
+  border-radius: 12px; padding: 12px 14px; font-weight: 650;
+}
+.card {
+  display: block; text-decoration: none; background: var(--card); border-radius: 16px;
+  padding: 14px 14px 12px; margin: 0 0 10px; box-shadow: var(--shadow);
+  border-left: 6px solid var(--london);
+}
+.card.york { border-left-color: var(--york); }
+.card.manchester { border-left-color: var(--manchester); }
+.card.today { outline: 2px solid var(--amber); }
+.card-top, .row, .chips, .hotel-actions, .links, .seg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.card-top { justify-content: space-between; margin-bottom: 4px; }
+.dayn { font-weight: 700; }
+.dow, .muted, .pay { color: var(--muted); }
+.card p { margin: 4px 0 8px; }
+.chip, .flag {
+  display: inline-flex; align-items: center; border-radius: 999px;
+  padding: 2px 8px; font-size: 12.5px; font-weight: 650;
+}
+.chip.todo, .flag.todo, .flag.open { background: var(--todo-bg); color: var(--todo); }
+.chip.open, .flag.open { background: var(--open-bg); color: var(--open); }
+.chip.ok, .flag.ok, .flag.set, .flag.skip { background: var(--ok-bg); color: var(--ok); }
+.flag.skip { background: #eeeae3; color: var(--muted); }
+.back {
+  display: inline-flex; margin-bottom: 8px; color: var(--muted); text-decoration: none; font-size: 15px;
+}
+h2 { font-size: 26px; line-height: 1.25; margin: 0 0 4px; }
+.citytag { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; }
+.citytag.london { color: var(--london); }
+.citytag.york { color: var(--york); }
+.citytag.manchester { color: var(--manchester); }
+.note, .warn {
+  border-radius: 12px; padding: 10px 12px; margin: 10px 0;
+}
+.note { background: #efe7d4; color: var(--ink); }
+.warn { background: var(--warn-bg); color: var(--warn); }
+.route, .hotel, .ticket, .meal, .step, .panel {
+  background: var(--card); border-radius: 16px; padding: 12px 14px; margin: 10px 0;
+  box-shadow: var(--shadow);
+}
+.route h3, .hotel h3, .panel h3 { margin: 0 0 6px; font-size: 15px; letter-spacing: 0.04em; }
+.tl { display: grid; grid-template-columns: 76px 1fr; gap: 10px 12px; margin-top: 8px; }
+.tl time {
+  font-variant-numeric: tabular-nums; font-weight: 700; color: var(--london);
+}
+.tl div { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.tl div:last-child { border-bottom: 0; padding-bottom: 0; }
+.hotel-actions a, .links a, .textbtn {
+  text-decoration: none; background: var(--paper); border: 1px solid var(--line);
+  border-radius: 999px; padding: 6px 10px; font-size: 14px;
+}
+.seg { margin: 4px 0 8px; }
+.seg a {
+  text-decoration: none; padding: 8px 12px; border-radius: 999px; background: #efe7d8; color: var(--muted);
+}
+.seg a.on { background: var(--board); color: #f3ead7; }
+.ticket { display: block; }
+.ticket .top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.ticket h3 { margin: 0; font-size: 17px; }
+.ticket p { margin: 6px 0; }
+.check {
+  border: 0; background: transparent; padding: 0; display: flex; gap: 8px; align-items: center;
+  text-align: left; width: 100%;
+}
+.box {
+  width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--todo); flex: 0 0 auto;
+  display: grid; place-items: center; font-size: 16px; color: white;
+}
+.ticket.done .box, .step.done .box { background: var(--ok); border-color: var(--ok); }
+.ticket.done h3 { text-decoration: line-through; text-decoration-thickness: 1px; }
+.meal label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.meal .who { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 6px; }
+.meal input, .field input {
+  width: 100%; border: 1px dashed #d7b56a; background: #fffdf8; border-radius: 12px;
+  padding: 12px; font-size: 16px;
+}
+.meal.set, .meal.skip { border: 0; }
+.step { display: grid; grid-template-columns: 36px 1fr; gap: 10px; position: relative; }
+.step .n {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--board); color: var(--amber);
+  display: grid; place-items: center; font-weight: 700;
+}
+.step.done { opacity: 0.62; }
+.step.now { box-shadow: inset 4px 0 0 var(--amber); }
+.step h3 { margin: 4px 0; font-size: 17px; }
+.step p { margin: 0 0 6px; }
+.prog { font-variant-numeric: tabular-nums; color: var(--amber); }
+.chips.bar { margin-bottom: 8px; }
+.chips.bar a {
+  text-decoration: none; background: #efe7d8; color: var(--ink); border-radius: 999px; padding: 6px 10px; font-size: 14px;
+}
+.chips.bar a.on { background: var(--board); color: #f3ead7; }
+.field { margin-top: 8px; }
+.net { background: #3d3428; color: #f3ead7; padding: 8px 14px; font-size: 14px; }
+.nav {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: min(480px, 100%);
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: rgba(255, 250, 243, 0.94); backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line);
+}
+.nav a {
+  text-decoration: none; text-align: center; padding: 10px 4px; border-radius: 12px; color: var(--muted); font-weight: 650;
+}
+.nav a.on { background: var(--board); color: var(--amber); }
+.err { padding: 16px; white-space: pre-wrap; }
+h2.sec { font-size: 18px; margin: 16px 0 8px; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const KEY = 'uk2027-v1';
+const WXKEY = 'uk2027-wx';
+
+const HOTELS = {
+  london: {
+    name: 'DoubleTree by Hilton London – Tower of London',
+    addr: '7 Pepys Street, London EC3N 4AF',
+    phone: '+442077091000',
+    phoneShow: '+44 20 7709 1000',
+    checkin: '15:00 開始入住',
+    checkout: '最遲 12:00 退房',
+    place: 'City Cafe（地下）',
+    week: '星期一至五 6:30–10:00',
+    weekend: '星期六日 7:00–11:00',
+    maps: 'https://maps.apple.com/?q=7%20Pepys%20Street%20London%20EC3N%204AF'
+  },
+  york: {
+    name: 'Hilton York',
+    addr: '1 Tower Street, York YO1 9WD',
+    phone: '+441904648111',
+    phoneShow: '+44 1904 648111',
+    checkin: '16:00 開始入住',
+    checkout: '最遲 12:00 退房',
+    place: "Tower's Restaurant（地下）",
+    week: '星期一至五 7:00–10:00',
+    weekend: '星期六日 7:00–11:00',
+    maps: 'https://maps.apple.com/?q=1%20Tower%20Street%20York%20YO1%209WD'
+  },
+  manchester: {
+    name: 'DoubleTree by Hilton Manchester – Piccadilly',
+    addr: 'One Piccadilly Place, 1 Auburn Street, Manchester M1 3DG',
+    phone: '+441612421000',
+    phoneShow: '+44 161 242 1000',
+    checkin: '15:00 開始入住',
+    checkout: '最遲 12:00 退房',
+    place: 'Store Street Exchange（接待處旁邊）',
+    week: '星期一至五 6:00 開始',
+    weekend: '星期六日 7:00 開始',
+    maps: 'https://maps.apple.com/?q=1%20Auburn%20Street%20Manchester%20M1%203DG'
+  }
+};
+
+const CITY = {
+  london: { name: '倫敦', lat: 51.5095, lon: -0.076 },
+  york: { name: '約克', lat: 53.959, lon: -1.0815 },
+  manchester: { name: '曼城', lat: 53.4774, lon: -2.2309 }
+};
+
+const openMeal = { breakfast: 'hotel', lunch: 'open', dinner: 'open' };
+
+const DAYS = [
+  {
+    id: 'd1', n: 1, date: '2027-01-22', dow: '五', city: 'london', wake: null, sleep: 'london',
+    title: '落地倫敦', summary: '17:20 希思羅落地，Elizabeth line 去 Tower Hill',
+    wx: ['london'],
+    mealPlan: { breakfast: 'plane', lunch: 'plane', dinner: 'open' },
+    blocks: [
+      { time: '17:20', text: 'CX239 落到希思羅 3 號客運大樓。香港 10:40 由 1 號客運大樓開。兩人。' },
+      { time: '之後', text: 'Elizabeth line 到 Liverpool Street，轉 Circle line 兩站到 Tower Hill，再行 5–6 分鐘到酒店。' },
+      { time: '19:15', text: '如果飛機準時，入到酒店大約 19:15–20:00，視乎入境同行李。入住 15:00 已經開始，房間可以入。' }
+    ],
+    routeTitle: '希思羅 T3 → 酒店',
+    route: 'Elizabeth line（車頭 Abbey Wood 或 Shenfield）到 Liverpool Street，站內轉 Circle line。下一站 Aldgate，再落 Tower Hill。行去 7 Pepys Street。出關後大約 50–70 分鐘。',
+    pay: '兩人各拍自己一張卡，入閘出閘同一張',
+    steps: [
+      { id: 'd1s1', title: '入境', text: '跟 Arrivals。香港特區護照多數可以走 eGates，兩人各自過閘。' },
+      { id: 'd1s2', title: '取行李', text: '在 3 號客運大樓行李廳看 CX239 的轉盤。' },
+      { id: 'd1s3', title: '找 Elizabeth line', text: '出到大堂跟紫色 Elizabeth line。車站在 2 號同 3 號客運大樓中間，由行李廳行大約 10 分鐘。' },
+      { id: 'd1s4', title: '入閘', text: '每人拍自己一張卡（手機或銀行卡）。之後每一次出閘都用返同一張。手機入閘就繼續用手機，不要改用手錶或實體卡。' },
+      { id: 'd1s5', title: '搭去 Liverpool Street', text: '搭車頭寫 Abbey Wood 或 Shenfield 的班次。兩種都停 Liverpool Street。車程大約 35–40 分鐘。' },
+      { id: 'd1s6', title: '轉 Circle line', text: 'Liverpool Street 落車，跟 Circle line 指示，一般不用出站。\n下一站要係 Aldgate，再下一站 Tower Hill 就落。\n如果下一站係 Moorgate，係反方向。' },
+      { id: 'd1s7', title: 'Tower Hill 出閘，行去酒店', text: '出閘再拍同一張卡。酒店在 7 Pepys Street, EC3N 4AF，行大約 5–6 分鐘。入住由 15:00 開始。' }
+    ]
+  },
+  {
+    id: 'd2', n: 2, date: '2027-01-23', dow: '六', city: 'london', wake: 'london', sleep: 'london',
+    title: '自然史博物館', summary: '10:00 自然史博物館，South Kensington',
+    wx: ['london'], mealPlan: openMeal,
+    blocks: [
+      { time: '09:10', text: '出門。星期六早餐 7:00 開始。' },
+      { time: '10:00', text: '自然史博物館開門，Cromwell Road。開到 17:50，最後入場 17:30。常設展免費，你已領時段票。星期六開門會有人龍。' }
+    ],
+    routeTitle: '酒店 → 自然史博物館',
+    route: 'Tower Hill 搭 District 或 Circle，下一站 Monument，直達 South Kensington。車站有行人隧道去博物館，大約 5 分鐘。回程下一站要係 Sloane Square，坐到 Tower Hill。',
+    pay: '拍卡，每人自己一張',
+    steps: [
+      { id: 'd2s1', title: '早餐後 9:10 出門', text: 'City Cafe。星期六 7:00–11:00。另購，除非訂單已包早餐。' },
+      { id: 'd2s2', title: 'Tower Hill 入閘', text: '搭 District 或 Circle。下一站要係 Monument。\n如果下一站係 Aldgate，係反方向。直達 South Kensington，大約 25–30 分鐘。' },
+      { id: 'd2s3', title: '出閘去博物館', text: 'South Kensington 出閘，再拍同一張卡。跟行人隧道去 Natural History Museum。10:00 開門，出示兩人的時段票。' },
+      { id: 'd2s4', title: '回酒店', text: '原站搭返 District 或 Circle。下一站要係 Sloane Square。坐到 Tower Hill 出閘。' }
+    ]
+  },
+  {
+    id: 'd3', n: 3, date: '2027-01-24', dow: '日', city: 'london', wake: 'london', sleep: 'london',
+    title: '大英博物館', summary: '10:00 大英博物館，開到 17:00',
+    wx: ['london'], mealPlan: openMeal,
+    blocks: [
+      { time: '09:15', text: '出門。星期日早餐 7:00 開始。' },
+      { time: '10:00', text: '大英博物館，Great Russell Street。星期日 10:00–17:00，最後入場 16:45。星期五先開到晚上。時段票已領。' }
+    ],
+    routeTitle: '酒店 → 大英博物館',
+    route: 'Tower Hill 一站到 Monument，行人隧道去 Bank，轉 Central line。下一站 St Paul’s，落 Tottenham Court Road。行大約 8 分鐘到 Great Russell Street。',
+    pay: '拍卡，每人自己一張',
+    steps: [
+      { id: 'd3s1', title: '9:15 出門', text: '星期日早餐 7:00–11:00。' },
+      { id: 'd3s2', title: '去 Bank', text: 'Tower Hill 搭 District 或 Circle，下一站 Monument，坐一站就落。跟行人隧道去 Bank，這段大約 5–8 分鐘。' },
+      { id: 'd3s3', title: 'Central line 去 Tottenham Court Road', text: '下一站要係 St Paul’s。中間經 Chancery Lane、Holborn。\n如果下一站係 Liverpool Street，係反方向。連轉車預 20–25 分鐘。' },
+      { id: 'd3s4', title: '入場', text: '行去 Great Russell Street。10:00 出示時段票。17:00 關門。' },
+      { id: 'd3s5', title: '回酒店', text: 'Tottenham Court Road 搭 Central line，下一站要係 Holborn，坐到 Bank。隧道返 Monument，再搭 District 或 Circle，下一站 Tower Hill 就落。' }
+    ]
+  },
+  {
+    id: 'd4', n: 4, date: '2027-01-25', dow: '一', city: 'london', wake: 'london', sleep: 'london',
+    title: '衛隊同國家美術館', summary: '10:30 白金漢宮，13:30 國家美術館',
+    wx: ['london'], mealPlan: openMeal,
+    warn: '白廳騎兵同白金漢宮都係 11:00。這日留在白金漢宮，看完再沿 The Mall 行去 Trafalgar Square。落大雨當日可能取消，出門前看衛隊日曆。',
+    blocks: [
+      { time: '09:25', text: '出門。星期一早餐 6:30 開始。' },
+      { time: '10:30', text: '到白金漢宮門外。衛隊大約 10:45 開始，官方時間 11:00，大約 45 分鐘。冬季星期一、三、五有。' },
+      { time: '13:30', text: '國家美術館，Trafalgar Square，Sainsbury Wing 入口。開到 18:00。時段票已領。由皇宮行去大約 15 分鐘。' }
+    ],
+    routeTitle: '酒店 → 白金漢宮 → 國家美術館',
+    route: 'Tower Hill 搭 District 或 Circle，下一站 Monument，落 St James’s Park（在 Victoria 之前）。看完皇宮沿 The Mall 去 Trafalgar Square。回程由 Embankment 坐到 Tower Hill，下一站要係 Temple。',
+    pay: '拍卡，每人自己一張',
+    steps: [
+      { id: 'd4s1', title: '9:25 出門', text: '目標 10:30 到白金漢宮門外。' },
+      { id: 'd4s2', title: '落 St James’s Park', text: 'Tower Hill 入閘。District 或 Circle，下一站 Monument。\n坐到 St James’s Park 出閘。下一站先會係 Victoria，不要坐過。由車站行去皇宮正門大約 6–8 分鐘。' },
+      { id: 'd4s3', title: '看衛隊', text: '10:30 到位。冬天這天按慣例有換崗。出門前再看一次日曆，大雨可能臨時取消。', links: [{ label: '衛隊日曆', href: 'https://www.householddivision.org.uk/changing-the-guard' }] },
+      { id: 'd4s4', title: '行去國家美術館', text: '大約 11:30 完。沿 The Mall 行去 Trafalgar Square，大約 15 分鐘。中間午餐未定。13:30 由 Sainsbury Wing 進場，出示時段票。' },
+      { id: 'd4s5', title: '回酒店', text: '行去 Embankment 站。搭 District 或 Circle，下一站要係 Temple。坐到 Tower Hill。' }
+    ]
+  },
+  {
+    id: 'd5', n: 5, date: '2027-01-26', dow: '二', city: 'london', wake: 'london', sleep: 'london',
+    title: '哈利波特片場', summary: '{{hpLeave}} 出門，{{hpTime}} 入場',
+    wx: ['london'], mealPlan: openMeal,
+    warn: '入場時間先按 {{hpTime}}（{{hpNote}}）。穿梭巴士大約每 30 分鐘一班，所以出門留足 {{hpLeave}}。',
+    blocks: [
+      { time: '{{hpLeave}}', text: '出門。確認信入場時間 {{hpTime}}。{{hpNote}}。' },
+      { time: '{{hpTime}}', text: '片場入場。{{hpNote}}。參觀大約三個半鐘。穿梭巴士已包在門票，車程大約 15 分鐘。' },
+      { time: '晚上', text: '倫敦最後一晚。回到酒店就打包。明天 10:30 要帶行李走。' }
+    ],
+    routeTitle: '酒店 → Euston → Watford Junction → 片場',
+    route: 'Tower Hill 一站到 Monument，隧道去 Bank，Northern line 北行落 Euston（經過 King’s Cross 不要落）。快車大約 20 分鐘到 Watford Junction。站外轉 Studio Tour 穿梭巴士。',
+    pay: '火車段拍卡，覆蓋到 Watford Junction。穿梭巴士已包。',
+    steps: [
+      { id: 'd5s1', title: '先對確認信', text: '下面寫低確認信上的入場時間。未寫就先用 12:30，出門 {{hpLeave}}。寫了之後，出門時間會改成入場前兩個半鐘。' },
+      { id: 'd5s2', title: '{{hpLeave}} 出門', text: '星期二早餐 6:30–10:00。吃完再走。' },
+      { id: 'd5s3', title: '去 Euston，不是 King’s Cross', text: 'Tower Hill 到 Monument 落車，隧道去 Bank。搭 Northern line 北行，下一站要係 Moorgate。\n會先經過 King’s Cross St Pancras，不要落。再下一站 Euston 先落，跟主線車站指示上大堂。' },
+      { id: 'd5s4', title: '快車去 Watford Junction', text: '揀大約 20 分鐘、少停站的班次（London Northwestern 或 Avanti）。拍卡入閘，Watford Junction 出閘再拍同一張卡。' },
+      { id: 'd5s5', title: '穿梭巴士', text: '跟 Warner Bros. Studio Tour 指示。大約 15 分鐘，最少每 30 分鐘一班。{{hpTime}} 入場的話，大約 12:10 前到片場。', links: [{ label: '片場交通', href: 'https://www.wbstudiotour.co.uk/plan-your-visit/getting-here/' }] },
+      { id: 'd5s6', title: '回酒店並打包', text: '巴士回 Watford Junction，快車回 Euston。\nEuston 搭 Northern line 南行。下一站 King’s Cross 就是 via Bank：坐到 Bank，隧道去 Monument，再一站 Tower Hill。\n下一站如果係 Warren Street，就坐到 Embankment，轉 District 或 Circle，下一站 Temple，坐到 Tower Hill。\n回到酒店就打包。' }
+    ]
+  },
+  {
+    id: 'd6', n: 6, date: '2027-01-27', dow: '三', city: 'london', wake: 'london', sleep: 'york',
+    title: '火車去約克', summary: '10:30 帶行李走，11:33 由 King’s Cross 開',
+    wx: ['london', 'york'], mealPlan: openMeal,
+    warn: '酒店最遲 12:00 先要退房，但火車 11:33。10:30 就要帶行李出門。',
+    blocks: [
+      { time: '10:30', text: '帶齊行李離開 DoubleTree。早餐 6:30 開始，吃完再走。' },
+      { time: '11:33', text: 'LNER，King’s Cross → 約克 13:27。兩張。其中一張車廂 A 靠窗。另一張座位未寫入這頁，對確認信。' },
+      { time: '13:27', text: '約克站落車。行李多的話坐的士，大約 5 分鐘。行路大約 15 分鐘。Hilton 要到 16:00 先正式入住，先寄行李。' }
+    ],
+    routeTitle: '酒店 → King’s Cross → 約克站 → Hilton',
+    route: '行李用 Circle line 直達，下一站 Aldgate，落 King’s Cross St Pancras。跟 LNER / York 的指示。不要去隔壁 St Pancras 的歐洲之星。到約克後的士或行路去 1 Tower Street。',
+    pay: '地鐵拍卡。火車用 LNER 車票。',
+    steps: [
+      { id: 'd6s1', title: '10:30 帶行李出門', text: '最遲退房是 12:00。這班車要 10:30 走。City Cafe 早餐 6:30–10:00。' },
+      { id: 'd6s2', title: 'Circle line 直達 King’s Cross', text: 'Tower Hill 入閘。搭 Circle line，下一站要係 Aldgate。\n坐到 King’s Cross St Pancras。中間會停 Liverpool Street、Moorgate、Barbican、Farringdon。這條不用在 Bank 轉車。' },
+      { id: 'd6s3', title: '去 King’s Cross 大堂', text: '出閘後跟 King’s Cross、LNER、York。隔壁 St Pancras 是歐洲之星。11:10 前到月台。' },
+      { id: 'd6s4', title: '11:33 這班', text: '指定就搭 11:33。13:27 到約克。其中一張是車廂 A 靠窗。' },
+      { id: 'd6s5', title: '去 Hilton York', text: '的士大約 5 分鐘，行路大約 15 分鐘。地址 1 Tower Street, YO1 9WD，Clifford’s Tower 旁邊。\n入住 16:00 開始。先寄行李。Shambles 行大約 5–8 分鐘。' }
+    ]
+  },
+  {
+    id: 'd7', n: 7, date: '2027-01-28', dow: '四', city: 'york', wake: 'york', sleep: 'york',
+    title: '大教堂同鐵路博物館', summary: '09:30 約克大教堂，下午鐵路博物館',
+    wx: ['york'], mealPlan: openMeal,
+    warn: '大教堂票未買。鐵路博物館建議先領免費票。由市中心行去博物館大約 25–30 分鐘。',
+    blocks: [
+      { time: '09:15', text: '出門，行去約克大教堂，大約 10 分鐘。星期四 9:30 開門。' },
+      { time: '09:30', text: '約克大教堂。兩張票未買。' },
+      { time: '13:30', text: '國家鐵路博物館，Leeman Road。10:00–17:00，最後入場 16:30。免費。入口因工程改過路，跟現場指示。' }
+    ],
+    routeTitle: '酒店 → 大教堂 → 鐵路博物館',
+    route: '兩段都是行路。大教堂大約 10 分鐘。博物館大約 25–30 分鐘，預算不要用 15 分鐘。',
+    pay: '行路。大教堂要門票。博物館免費。',
+    steps: [
+      { id: 'd7s1', title: '早餐', text: "Tower's Restaurant。星期四 7:00–10:00。另購，除非訂單已包。" },
+      { id: 'd7s2', title: '9:15 行去大教堂', text: '大約 10 分鐘。9:30 開門。兩張票未買就先買。', links: [{ label: '大教堂官網', href: 'https://yorkminster.org/visit/' }] },
+      { id: 'd7s3', title: '午餐未定', text: '看完再去博物館。中間這餐未定。' },
+      { id: 'd7s4', title: '行去鐵路博物館', text: '由大教堂或酒店出發大約 25–30 分鐘。跟 Leeman Road / National Railway Museum 指示。入口因工程可能改道。', links: [{ label: '博物館交通', href: 'https://www.railwaymuseum.org.uk/visit/travel-information' }] },
+      { id: 'd7s5', title: '入場', text: '免費。忙的時候已領票會少排。開到 17:00，最後入場 16:30。看完行返酒店。' }
+    ]
+  },
+  {
+    id: 'd8', n: 8, date: '2027-01-29', dow: '五', city: 'york', wake: 'york', sleep: 'manchester',
+    title: '火車去曼城', summary: '11:21 約克開，Victoria 落車再轉電車',
+    wx: ['york', 'manchester'], mealPlan: openMeal,
+    warn: '你選了在 Manchester Victoria 落車，再轉電車去 Piccadilly。到達時間未填時：你之前記過 13:03，公開時刻這班大約 12:37 經 Victoria。以張飛為準。',
+    blocks: [
+      { time: '09:20', text: '出門。星期五早餐只到 10:00，先吃再走。約克站行路大約 15 分鐘，的士大約 5 分鐘。' },
+      { time: '11:21', text: '約克開。在 Manchester Victoria 落車。到達：{{yorkArr}}。這班其後會繼續去 Piccadilly 同機場；你的走法是 Victoria 落車。' },
+      { time: '之後', text: '電車大約 9 分鐘到 Piccadilly，再行 2 分鐘到酒店。入住 15:00 開始，早到就寄行李。' }
+    ],
+    routeTitle: 'Hilton York → 約克站 → Victoria → Piccadilly 酒店',
+    route: '11:21 的火車在 Victoria 落。電車往 Piccadilly，坐到站名 Piccadilly（Piccadilly Gardens 是前一站）。月台讀卡器上車拍一次，落車再拍一次。',
+    pay: '火車用你的車票。電車兩人各拍自己的卡，要拍上又拍落。',
+    steps: [
+      { id: 'd8s1', title: '早餐同出門', text: '平日早餐 7:00–10:00。9:20 前吃完出門，帶行李去約克站。' },
+      { id: 'd8s2', title: '搭 11:21', text: '用你訂的這班。在 Manchester Victoria 落。到達時間：{{yorkArr}}。\n列車其後還會去 Oxford Road、Piccadilly 同機場。這張飛按 Victoria 落車。' },
+      { id: 'd8s3', title: '電車去 Piccadilly', text: '出站找 Metrolink，車頭寫 Piccadilly。\n坐到站名 Piccadilly。Piccadilly Gardens 是前一站，不要在那裡落。大約 9 分鐘。\n上車前在月台讀卡器拍一次，落 Piccadilly 再拍同一張卡。兩人各拍各的。' },
+      { id: 'd8s4', title: '行去酒店', text: 'One Piccadilly Place, 1 Auburn Street，車站對面，大約 2 分鐘。入住 15:00 開始。先寄行李。' }
+    ]
+  },
+  {
+    id: 'd9', n: 9, date: '2027-01-30', dow: '六', city: 'manchester', wake: 'manchester', sleep: 'manchester',
+    title: '兩間博物館', summary: '足球博物館，再去科學與工業博物館',
+    wx: ['manchester'], mealPlan: openMeal,
+    blocks: [
+      { time: '10:00', text: '國家足球博物館，Cathedral Gardens。10:00–17:00，最後入場 16:00。兩張未買。官網預售成人 £16，門口 £18。' },
+      { time: '13:30', text: '科學與工業博物館，Liverpool Road, Castlefield。10:00–17:00。免費但要領票，未領。Air and Space Hall 已永久關閉，部分展廳施工中。' }
+    ],
+    routeTitle: '酒店 → 足球博物館 → 科學博物館',
+    route: '電車去 Victoria，大約 9 分鐘，再行 2 分鐘到足球博物館。由那裡行去科學博物館大約 20–25 分鐘。回程可在 Deansgate-Castlefield 搭往 Piccadilly 的電車。',
+    pay: '電車要拍上又拍落。兩間館的票分開。',
+    steps: [
+      { id: 'd9s1', title: '先確認兩張票', text: '足球博物館未買。科學博物館免費票未領。星期六早餐 7:00 開始。', links: [{ label: '足球博物館', href: 'https://nationalfootballmuseum.com/visit-us/' }, { label: '科學博物館', href: 'https://www.scienceandindustrymuseum.org.uk/visit' }] },
+      { id: 'd9s2', title: '去足球博物館', text: 'Piccadilly 電車站上車前拍卡，往 Victoria。落 Victoria 再拍卡。行 2 分鐘到 Cathedral Gardens 的 Urbis 大樓。10:00 開門。' },
+      { id: 'd9s3', title: '午餐未定', text: '看完再去 Castlefield。這餐未定。' },
+      { id: 'd9s4', title: '科學與工業博物館', text: '由足球博物館行大約 20–25 分鐘到 Liverpool Road。13:30 這格仍然用得。出示免費票。部分展廳關閉。' },
+      { id: 'd9s5', title: '回 Piccadilly', text: '行去 Deansgate-Castlefield，搭車頭寫 Piccadilly 的電車。上車拍、落車再拍。' }
+    ]
+  },
+  {
+    id: 'd10', n: 10, date: '2027-01-31', dow: '日', city: 'manchester', wake: 'manchester', sleep: 'manchester',
+    title: '曼城對阿仙奴', summary: '16:30 伊蒂哈德，14:30 出門',
+    wx: ['manchester'], mealPlan: openMeal,
+    note: '賽事是星期日 16:30，所以兩間博物館放在星期六。',
+    blocks: [
+      { time: '14:30', text: '出門。星期日早餐 7:00 開始。午餐未定，出門前吃完。' },
+      { time: '16:30', text: '曼城對阿仙奴，伊蒂哈德，開波。兩張已訂。座位：{{matchSeat}}。' }
+    ],
+    routeTitle: '酒店 → Etihad Campus',
+    route: 'Piccadilly 電車站，車頭 Ashton-under-Lyne，下一站 New Islington，落 Etihad Campus。車程大約 7 分鐘。連等車同行去球場，預算 20–25 分鐘。完場同一條線返 Piccadilly，車頭 Eccles，下一站 Holt Town。',
+    pay: '電車拍上又拍落。入場用球票。',
+    steps: [
+      { id: 'd10s1', title: '上午留白', text: '早餐在酒店。午餐未定。14:30 前吃完並出門。' },
+      { id: 'd10s2', title: '寫低座位', text: '兩張票已訂。座位同閘口：{{matchSeat}}。把確認信上的閘口寫在下面，到時不用翻郵件。' },
+      { id: 'd10s3', title: '14:30 搭電車', text: '入 Piccadilly 站跟 Metrolink。車頭要寫 Ashton-under-Lyne。下一站 New Islington 就啱。落 Etihad Campus。\n上車前拍卡，落車再拍同一張。兩人各拍各的。比賽日會很擠。' },
+      { id: 'd10s4', title: '行去球場', text: '由 Etihad Campus 行去伊蒂哈德大約 5–10 分鐘。16:30 開波。出示兩張球票。' },
+      { id: 'd10s5', title: '完場回酒店', text: '電車往市區，車頭 Eccles。下一站 Holt Town。坐到 Piccadilly，落車再拍卡。晚餐未定。' }
+    ]
+  },
+  {
+    id: 'd11', n: 11, date: '2027-02-01', dow: '一', city: 'manchester', wake: 'manchester', sleep: 'manchester',
+    title: '球場導賞', summary: '未買。開始 {{tourTime}}，出門 {{tourLeave}}',
+    wx: ['manchester'], mealPlan: openMeal,
+    warn: '2月1日星期一的球場導賞未買。星期一常見時段是 10:00 或 11:00。買好後把時間寫低，出門時間會自動改。',
+    blocks: [
+      { time: '{{tourLeave}}', text: '出門。導賞 {{tourTime}}。{{tourGate}} 前到 M-Gate。導賞大約 75 分鐘。' }
+    ],
+    routeTitle: '酒店 → Etihad Campus → M-Gate',
+    route: '同球賽一樣：Piccadilly 電車，車頭 Ashton-under-Lyne，落 Etihad Campus。導賞由南看台 M-Gate 開始，要早大約 15 分鐘到。',
+    pay: '電車拍上又拍落。導賞票未買。',
+    steps: [
+      { id: 'd11s1', title: '先買票並寫時間', text: '未買。去官網看 2月1日星期一有哪些時段。買好後在下面寫開始時間。', links: [{ label: '曼城導賞', href: 'https://www.mancity.com/tours' }] },
+      { id: 'd11s2', title: '出門', text: '出門 {{tourLeave}}。到達 M-Gate {{tourGate}}。導賞開始 {{tourTime}}。星期一早餐 6:00 開始。' },
+      { id: 'd11s3', title: '電車', text: 'Piccadilly 上車前拍卡。車頭 Ashton-under-Lyne，下一站 New Islington，落 Etihad Campus，再拍卡。' },
+      { id: 'd11s4', title: 'M-Gate', text: '南看台 M-Gate 集合。導賞大約 75 分鐘。早 15 分鐘到。看完原路回 Piccadilly：車頭 Eccles，下一站 Holt Town。' }
+    ]
+  },
+  {
+    id: 'd12', n: 12, date: '2027-02-02', dow: '二', city: 'manchester', wake: 'manchester', sleep: null,
+    title: '飛香港', summary: '07:10 出門，10:25 CX216',
+    wx: ['manchester'],
+    mealPlan: { breakfast: 'hotel', lunch: 'open', dinner: 'open' },
+    warn: '飛機 10:25。酒店最遲退房是 12:00，實際 07:10 就要走。Piccadilly 去機場的火車要用車票，拍卡未覆蓋這段。',
+    blocks: [
+      { time: '06:15', text: '早餐。星期二 Store Street Exchange 6:00 開始。吃完即走。' },
+      { time: '07:10', text: '帶行李出門，行 2 分鐘到 Piccadilly 火車站地面大堂。' },
+      { time: '10:25', text: 'CX216，曼徹斯特機場 2 號客運大樓開，翌日 06:50 到香港 1 號客運大樓。兩人。目標 08:00 前到 T2。' }
+    ],
+    routeTitle: '酒店 → Piccadilly 火車站 → 機場 T2',
+    route: '行去火車站地面月台，買兩張去 Manchester Airport 的單程。車程大約 15–20 分鐘。機場車站跟 Terminal 2 / Skylink。國泰在 2 號客運大樓。',
+    pay: '火車票，兩張。這段不要靠拍卡。',
+    steps: [
+      { id: 'd12s1', title: '6:15 早餐', text: '早餐 6:00 開始。6:15 吃，7:10 前出門。午餐同晚餐未定，可以在機場或飛機上。' },
+      { id: 'd12s2', title: '7:10 去火車站', text: '酒店行大約 2 分鐘到 Piccadilly 地面大堂。跟 Manchester Airport 的列車指示。球賽用的地下電車這朝不用。' },
+      { id: 'd12s3', title: '買兩張機票以外的火車票', text: '去 Manchester Airport 的單程，兩人各一張。2027 年 2 月這段火車還不能用拍卡（機場線的拍卡預計 2027 年 12 月）。可以 2 月 1 日晚上先買好。' },
+      { id: 'd12s4', title: '去 2 號客運大樓', text: '火車大約 15–20 分鐘，大約每 10–15 分鐘一班。機場車站跟 Terminal 2。國泰 CX216 在 T2。' },
+      { id: 'd12s5', title: '08:00 前到櫃檯', text: '10:25 起飛。寄艙通常在起飛前大約 60 分鐘截止，以當天櫃檯為準。' }
+    ]
+  }
+];
+
+const TICKETS = [
+  { id: 'cx239', day: 'd1', state: 'booked', title: 'CX239 香港 → 希思羅', detail: '1月22日。香港 10:40，1 號客運大樓。希思羅 17:20，3 號客運大樓。兩人。' },
+  { id: 'cx216', day: 'd12', state: 'booked', title: 'CX216 曼徹斯特 → 香港', detail: '2月2日 10:25，機場 2 號客運大樓。翌日 06:50 到香港 1 號客運大樓。兩人。' },
+  { id: 'htl-l', state: 'booked', title: '倫敦酒店', detail: 'DoubleTree Tower of London，7 Pepys Street。1月22日至27日早上。入住 15:00，退房最遲 12:00。' },
+  { id: 'htl-y', state: 'booked', title: '約克酒店', detail: 'Hilton York，1 Tower Street。1月27日至29日早上。入住 16:00，退房最遲 12:00。' },
+  { id: 'htl-m', state: 'booked', title: '曼城酒店', detail: 'DoubleTree Piccadilly，1 Auburn Street。1月29日至2月2日早上。入住 15:00，退房最遲 12:00。' },
+  { id: 'lner', day: 'd6', state: 'booked', title: 'LNER 去約克', detail: '1月27日 11:33 King’s Cross → 13:27 約克。兩張。其中一張車廂 A 靠窗。另一張對確認信。' },
+  { id: 'y2m', day: 'd8', state: 'booked', title: '約克 → Manchester Victoria', detail: '1月29日 11:21 由約克開，在 Victoria 落車。到達時間以張飛為準。' },
+  { id: 'hp', day: 'd5', state: 'booked', title: '哈利波特片場', detail: '1月26日。兩張。時間先按 12:30，對確認信後寫進行程。穿梭巴士已包。' },
+  { id: 'match', day: 'd10', state: 'booked', title: '曼城對阿仙奴', detail: '1月31日星期日 16:30，伊蒂哈德。兩張。座位未寫入這頁。' },
+  { id: 'nhm', day: 'd2', state: 'booked', title: '自然史博物館時段票', detail: '1月23日。兩人。免費時段已領。' },
+  { id: 'bm', day: 'd3', state: 'booked', title: '大英博物館時段票', detail: '1月24日。兩人。免費時段已領。' },
+  { id: 'ng', day: 'd4', state: 'booked', title: '國家美術館時段票', detail: '1月25日。兩人。免費時段已領。' },
+  { id: 'minster', day: 'd7', state: 'todo', short: '大教堂', title: '約克大教堂', detail: '1月28日 9:30。兩張未買。', href: 'https://yorkminster.org/visit/' },
+  { id: 'nrm', day: 'd7', state: 'todo', short: '鐵路館', title: '鐵路博物館免費票', detail: '1月28日。免費，現場也可以進。建議先領，少排。', href: 'https://www.railwaymuseum.org.uk/visit' },
+  { id: 'nfm', day: 'd9', state: 'todo', short: '足球館', title: '足球博物館', detail: '1月30日。兩張未買。預售成人 £16，門口 £18。', href: 'https://nationalfootballmuseum.com/visit-us/' },
+  { id: 'sim', day: 'd9', state: 'todo', short: '科學館', title: '科學與工業博物館', detail: '1月30日。免費票未領。部分展廳關閉。', href: 'https://www.scienceandindustrymuseum.org.uk/visit' },
+  { id: 'tour', day: 'd11', state: 'todo', short: '導賞', title: '曼城球場導賞', detail: '2月1日星期一。未買。先對官網時段。', href: 'https://www.mancity.com/tours' },
+  { id: 'airrail', day: 'd12', state: 'todo', short: '機場火車', title: 'Piccadilly → 機場火車票', detail: '2月2日早上，兩張。拍卡未覆蓋機場線。可以 2月1日先買。' },
+  { id: 'bank', state: 'todo', group: 'prep', title: '通知銀行', detail: '兩人各一張會在英國拍卡的卡。入閘同出閘要用同一張。' },
+  { id: 'pass', state: 'todo', group: 'prep', title: '護照同確認信放離線', detail: '兩部手機在飛機模式都要打得開機票、火車同球票。' }
+];
+
+let store = { steps: {}, tickets: {}, meals: {}, fields: {} };
+let wx = null;
+
+function loadStore() {
+  try {
+    const p = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (p) store = { steps: p.steps || {}, tickets: p.tickets || {}, meals: p.meals || {}, fields: p.fields || {} };
+  } catch (e) { /* keep empty */ }
+  try { wx = JSON.parse(localStorage.getItem(WXKEY) || 'null'); } catch (e) { wx = null; }
+}
+function saveStore() { localStorage.setItem(KEY, JSON.stringify(store)); }
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+function londonISO() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+function daysBetween(a, b) {
+  const ms = new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z');
+  return Math.round(ms / 86400000);
+}
+function isWeekend(iso) {
+  return [0, 6].includes(new Date(iso + 'T12:00:00').getDay());
+}
+function minus(hhmm, mins) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || '');
+  if (!m) return '未定';
+  let t = Number(m[1]) * 60 + Number(m[2]) - mins;
+  if (t < 0) t += 1440;
+  return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+}
+function tokens() {
+  const hp = (store.fields.hpTime || '').trim();
+  const hpUse = hp || '12:30';
+  const tour = (store.fields.tourTime || '').trim();
+  const york = (store.fields.yorkArrive || '').trim();
+  const seat = (store.fields.matchSeat || '').trim();
+  return {
+    hpTime: hpUse,
+    hpNote: hp ? '已對確認信' : '未對確認信，先用 12:30',
+    hpLeave: minus(hpUse, 150),
+    tourTime: tour || '未定',
+    tourLeave: tour ? minus(tour, 45) : '未定',
+    tourGate: tour ? minus(tour, 15) : '未定',
+    yorkArr: york || '對張飛（你記過 13:03；公開時刻約 12:37）',
+    matchSeat: seat || '未填，對確認信'
+  };
+}
+function fill(s) {
+  const t = tokens();
+  return String(s ?? '').replace(/\{\{(\w+)\}\}/g, (_, k) => t[k] ?? '');
+}
+function dayById(id) { return DAYS.find(d => d.id === id); }
+function todayDay() { return DAYS.find(d => d.date === londonISO()); }
+function parseHash() {
+  const raw = location.hash.replace(/^#\/?/, '');
+  const [a, b] = raw.split('/');
+  if (a === 'list') return { page: 'list', tab: b || 'tickets' };
+  if (a === 'day' && dayById(b)) return { page: 'day', day: b };
+  if (a === 'steps') return { page: 'steps', day: dayById(b) ? b : ((todayDay() || DAYS[0]).id) };
+  return { page: 'home' };
+}
+function focusDay() {
+  const h = parseHash();
+  if (h.day && dayById(h.day)) return h.day;
+  return (todayDay() || DAYS[0]).id;
+}
+function undoneTodos() { return TICKETS.filter(t => t.state === 'todo' && !store.tickets[t.id]); }
+function openMealCount() {
+  let n = 0;
+  DAYS.forEach(day => {
+    ['breakfast', 'lunch', 'dinner'].forEach(key => {
+      if (day.mealPlan[key] === 'open' && !(store.meals[day.id + '-' + key] || '').trim()) n += 1;
+    });
+  });
+  return n;
+}
+function paras(text) {
+  return fill(text).split('\n').map(p => `<p>${esc(p)}</p>`).join('');
+}
+function linksHTML(links) {
+  if (!links || !links.length) return '';
+  return `<div class="links">${links.map(l => `<a target="_blank" rel="noopener noreferrer" href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}</div>`;
+}
+
+function wxLabel(code) {
+  if (code === 0) return '晴';
+  if (code <= 3) return '多雲';
+  if (code <= 48) return '霧';
+  if (code <= 57) return '毛毛雨';
+  if (code <= 67) return '雨';
+  if (code <= 77) return '雪';
+  if (code <= 82) return '驟雨';
+  if (code <= 86) return '雪';
+  if (code >= 95) return '雷雨';
+  return '—';
+}
+function wxHTML(ids) {
+  if (!wx || !wx.cities) {
+    return `<div class="wx one"><article><div class="empty">${navigator.onLine ? '載入天氣…' : '未有天氣。有網時會載入，行程不用網。'}</div></article></div>`;
+  }
+  const cls = ids.length === 1 ? 'one' : ids.length === 2 ? 'two' : '';
+  const cards = ids.map(id => {
+    const c = wx.cities[id];
+    if (!c) return '';
+    return `<article><div class="city">${esc(CITY[id].name)}</div><div class="temp">${esc(c.temp)}°</div><div class="meta">${esc(c.label)} · 體感 ${esc(c.feel)}°</div></article>`;
+  }).join('');
+  const stamp = wx.at ? new Date(wx.at).toLocaleString('zh-HK', { timeZone: 'Europe/London', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  return `<div class="wx ${cls}">${cards}</div><p class="sub">倫敦時間截至 ${esc(stamp)} · 實時</p>`;
+}
+function forecastsHTML(ids, iso) {
+  if (!wx || !wx.cities) return '';
+  const lines = [];
+  ids.forEach(id => {
+    const c = wx.cities[id];
+    const d = c && c.daily && c.daily.find(x => x.date === iso);
+    if (!d) return;
+    lines.push(`<p>${esc(CITY[id].name)}當日 ${esc(d.min)}°–${esc(d.max)}° · ${esc(wxLabel(d.code))} · 降雨機會 ${esc(d.pop)}%</p>`);
+  });
+  if (!lines.length) return '<p class="muted">未有這日預報。上面是而家的實時天氣，出發前大約兩週會出現當日預報。</p>';
+  return lines.join('');
+}
+function refreshWxDom() {
+  document.querySelectorAll('[data-wx]').forEach(el => {
+    el.innerHTML = wxHTML(el.dataset.wx.split(','));
+  });
+  document.querySelectorAll('[data-forecasts]').forEach(el => {
+    el.innerHTML = forecastsHTML(el.dataset.forecasts.split(','), el.dataset.date);
+  });
+}
+async function loadWeather(force) {
+  if (!force && wx && Date.now() - wx.at < 30 * 60 * 1000) { refreshWxDom(); return; }
+  if (!navigator.onLine) { refreshWxDom(); return; }
+  try {
+    const entries = await Promise.all(Object.entries(CITY).map(async ([id, c]) => {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FLondon&forecast_days=16`;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(String(r.status));
+      const j = await r.json();
+      const daily = (j.daily.time || []).map((date, i) => ({
+        date,
+        max: Math.round(j.daily.temperature_2m_max[i]),
+        min: Math.round(j.daily.temperature_2m_min[i]),
+        code: j.daily.weather_code[i],
+        pop: j.daily.precipitation_probability_max[i]
+      }));
+      return [id, {
+        temp: Math.round(j.current.temperature_2m),
+        feel: Math.round(j.current.apparent_temperature),
+        code: j.current.weather_code,
+        label: wxLabel(j.current.weather_code),
+        daily
+      }];
+    }));
+    wx = { at: Date.now(), cities: Object.fromEntries(entries) };
+    localStorage.setItem(WXKEY, JSON.stringify(wx));
+    refreshWxDom();
+  } catch (e) {
+    refreshWxDom();
+  }
+}
+
+function mealBlock(day, key, label) {
+  const plan = day.mealPlan[key];
+  const id = day.id + '-' + key;
+  if (plan === 'plane') {
+    return `<section class="meal skip"><div class="who"><strong>${label}</strong><span class="flag skip">在飛機</span></div><p>在飛機上</p></section>`;
+  }
+  if (plan === 'hotel') {
+    const h = HOTELS[day.wake];
+    const hrs = isWeekend(day.date) ? h.weekend : h.week;
+    return `<section class="meal set"><div class="who"><strong>${label}</strong><span class="flag ok">已定</span></div><p>${esc(h.place)} · ${esc(hrs)}</p><p class="muted">在${esc(h.name)}。官網寫早餐另購，除非你的訂單已包。</p></section>`;
+  }
+  const val = store.meals[id] || '';
+  const flag = val.trim() ? '<span class="flag ok">已寫</span>' : '<span class="flag open">未定</span>';
+  return `<section class="meal"><div class="who"><strong>${label}</strong>${flag}</div><input data-meal="${esc(id)}" value="${esc(val)}" placeholder="決定了就寫在這裡" autocomplete="off"></section>`;
+}
+function extras(day) {
+  if (day.id === 'd5') {
+    return `<label class="field">確認信入場時間<input type="time" data-field="hpTime" value="${esc(store.fields.hpTime || '')}"></label>`;
+  }
+  if (day.id === 'd8') {
+    return `<label class="field">張飛上的 Victoria 到達時間<input type="time" data-field="yorkArrive" value="${esc(store.fields.yorkArrive || '')}"></label>`;
+  }
+  if (day.id === 'd10') {
+    return `<label class="field">球票座位 / 閘口<input data-field="matchSeat" value="${esc(store.fields.matchSeat || '')}" placeholder="例如 Block 111, Gate 12" autocomplete="off"></label>`;
+  }
+  if (day.id === 'd11') {
+    return `<label class="field">導賞開始時間<input type="time" data-field="tourTime" value="${esc(store.fields.tourTime || '')}"></label>`;
+  }
+  return '';
+}
+function hotelCard(id, heading) {
+  const h = HOTELS[id];
+  if (!h) return '';
+  return `<section class="hotel"><h3>${esc(heading)}</h3><p><strong>${esc(h.name)}</strong><br>${esc(h.addr)}</p><p class="muted">${esc(h.checkin)} · ${esc(h.checkout)}</p><div class="hotel-actions"><a href="tel:${esc(h.phone)}">${esc(h.phoneShow)}</a><a target="_blank" rel="noopener noreferrer" href="${esc(h.maps)}">地圖</a><button type="button" class="textbtn" data-copy="${esc(h.addr)}">複製地址</button></div></section>`;
+}
+function dayBadges(day) {
+  const chips = TICKETS.filter(t => t.day === day.id && t.state === 'todo' && !store.tickets[t.id])
+    .map(t => `<span class="chip todo">${esc(t.short)}</span>`);
+  const open = ['lunch', 'dinner'].some(k => day.mealPlan[k] === 'open' && !(store.meals[day.id + '-' + k] || '').trim());
+  if (open) chips.push('<span class="chip open">有餐未定</span>');
+  return chips.join('');
+}
+function netBar() {
+  if (navigator.onLine) return '';
+  return '<div class="net">離線。行程、步驟同清單仍可看。天氣是上次載入的。</div>';
+}
+function nav(page) {
+  const day = focusDay();
+  const item = (href, id, label) => `<a href="${href}" class="${page === id ? 'on' : ''}">${label}</a>`;
+  return `<nav class="nav">${item('#/', 'home', '行程')}${item('#/steps/' + day, 'steps', '步驟')}${item('#/list/tickets', 'list', '清單')}</nav>`;
+}
+function shell(page, body) {
+  return `<main class="paper">${body}</main>${nav(page === 'day' ? 'home' : page)}`;
+}
+
+function renderHome() {
+  const left = daysBetween(londonISO(), DAYS[0].date);
+  const today = todayDay();
+  let lede = `仲有 ${left} 日出發`;
+  if (left === 0) lede = '今日出發';
+  else if (today) lede = `今日 Day ${today.n} · ${today.title}`;
+  else if (left < 0) lede = '行程已結束';
+  const n = undoneTodos().length;
+  const meals = openMealCount();
+  const cards = DAYS.map(day => {
+    const cls = day.city + (day.date === londonISO() ? ' today' : '');
+    return `<a class="card ${cls}" href="#/day/${day.id}"><div class="card-top"><span class="dayn">Day ${day.n}</span><span class="dow">${Number(day.date.slice(5, 7))}月${Number(day.date.slice(8))}日（${day.dow}）</span><span>${esc(CITY[day.city].name)}</span></div><p>${esc(fill(day.summary))}</p><div class="chips">${dayBadges(day)}</div></a>`;
+  }).join('');
+  return `<header class="board"><p class="kicker">英國 · 兩人</p><h1>1月22日 – 2月2日</h1><p class="lede">${esc(lede)}</p><p class="sub">倫敦 5 晚 · 約克 2 晚 · 曼城 4 晚</p><div data-wx="london,york,manchester"></div><a class="cta" href="#/list/tickets"><span>${n} 項未搞掂</span><span>${meals} 餐未定</span></a></header><div class="paper">${cards}<p class="muted">核對至 2026-12-11。開門時間、衛隊同車次，出發當日再看一次。</p></div>${nav('home')}`;
+}
+
+function renderDay(id) {
+  const day = dayById(id);
+  const wxIds = day.wx.join(',');
+  const blocks = day.blocks.map(b => `<time>${esc(fill(b.time))}</time><div>${esc(fill(b.text))}</div>`).join('');
+  const warn = day.warn ? `<div class="warn">${esc(fill(day.warn))}</div>` : '';
+  const note = day.note ? `<div class="note">${esc(fill(day.note))}</div>` : '';
+  const stay = `${day.wake && day.wake !== day.sleep ? hotelCard(day.wake, '今早的酒店') : ''}${day.sleep ? hotelCard(day.sleep, day.wake === day.sleep ? '住宿' : '今晚的酒店') : ''}`;
+  return shell('day', `<a class="back" href="#/">‹ 行程</a><p class="citytag ${day.city}">${esc(CITY[day.city].name)}</p><h2>Day ${day.n} · ${esc(day.title)}</h2><p class="muted">${Number(day.date.slice(5, 7))}月${Number(day.date.slice(8))}日（${day.dow}）</p><div data-wx="${wxIds}"></div><div data-forecasts="${wxIds}" data-date="${day.date}"></div>${warn}${note}<section class="panel"><h3>時間</h3><div class="tl">${blocks}</div>${extras(day)}</section><section class="route"><h3>${esc(day.routeTitle)}</h3><p>${esc(fill(day.route))}</p><p class="pay">${esc(day.pay)}</p><p><a href="#/steps/${day.id}">睇逐步指示</a></p></section>${mealBlock(day, 'breakfast', '早餐')}${mealBlock(day, 'lunch', '午餐')}${mealBlock(day, 'dinner', '晚餐')}${stay}`);
+}
+
+function renderSteps(id) {
+  const day = dayById(id);
+  const chips = DAYS.map(d => `<a href="#/steps/${d.id}" class="${d.id === id ? 'on' : ''}">${d.n}</a>`).join('');
+  let seen = false;
+  const steps = day.steps.map((s, i) => {
+    const done = !!store.steps[s.id];
+    const now = !done && !seen;
+    if (now) seen = true;
+    return `<article class="step${done ? ' done' : ''}${now ? ' now' : ''}"><div class="n">${i + 1}</div><div><button type="button" class="check" data-step="${esc(s.id)}" aria-pressed="${done}"><h3>${esc(fill(s.title))}</h3></button>${paras(s.text)}${linksHTML(s.links)}<button type="button" class="textbtn" data-step="${esc(s.id)}">${done ? '已完成，按一下還原' : '這步完成'}</button></div></article>`;
+  }).join('');
+  const doneN = day.steps.filter(s => store.steps[s.id]).length;
+  const warn = day.warn ? `<div class="warn">${esc(fill(day.warn))}</div>` : '';
+  return shell('steps', `<a class="back" href="#/day/${day.id}">‹ Day ${day.n}</a><div class="chips bar">${chips}</div><h2>${esc(fill(day.title))}</h2><p class="prog" data-progress="${day.id}">${doneN}/${day.steps.length}</p>${warn}<section class="route"><h3>${esc(day.routeTitle)}</h3><p>${esc(fill(day.route))}</p><p class="pay">${esc(day.pay)}</p></section>${extras(day)}${steps}`);
+}
+
+function ticketCard(t) {
+  const done = !!store.tickets[t.id];
+  const label = t.state === 'todo' ? (done ? '搞掂了' : '未搞掂') : (done ? '已下載' : '剔低表示已下載');
+  const flag = t.state === 'todo' ? '<span class="flag todo">未買 / 未做</span>' : '<span class="flag ok">已訂</span>';
+  const href = t.href ? `<div class="links"><a target="_blank" rel="noopener noreferrer" href="${esc(t.href)}">官網</a></div>` : '';
+  return `<article class="ticket${done ? ' done' : ''}"><div class="top"><h3>${esc(t.title)}</h3>${flag}</div><p>${esc(t.detail)}</p>${href}<button type="button" class="check" data-ticket="${esc(t.id)}" aria-pressed="${done}"><span class="box">${done ? '✓' : ''}</span><span>${label}</span></button></article>`;
+}
+function renderList(tab) {
+  const seg = (id, label) => `<a href="#/list/${id}" class="${tab === id ? 'on' : ''}">${label}</a>`;
+  let body = `<h2>清單</h2><div class="seg">${seg('tickets', '票')} ${seg('meals', '餐')} ${seg('routes', '交通')}</div>`;
+  if (tab === 'meals') {
+    body += '<p class="muted">早餐已定在酒店。其他未寫名的都是未定，寫低後這部手機會記住。</p>';
+    body += DAYS.map(day => `<h2 class="sec">${Number(day.date.slice(5, 7))}月${Number(day.date.slice(8))}日（${day.dow}） ${esc(day.title)}</h2>${mealBlock(day, 'breakfast', '早餐')}${mealBlock(day, 'lunch', '午餐')}${mealBlock(day, 'dinner', '晚餐')}`).join('');
+    body += '<button type="button" class="textbtn" data-copy-meals>複製我寫低的資料</button>';
+  } else if (tab === 'routes') {
+    body += DAYS.map(day => `<section class="route"><h3>Day ${day.n} · ${esc(fill(day.routeTitle))}</h3><p>${esc(fill(day.route))}</p><p class="pay">${esc(day.pay)}</p><p><a href="#/steps/${day.id}">逐步指示</a></p></section>`).join('');
+  } else {
+    const todo = TICKETS.filter(t => t.state === 'todo');
+    const booked = TICKETS.filter(t => t.state === 'booked');
+    body += '<h2 class="sec">未搞掂</h2>' + todo.map(ticketCard).join('');
+    body += '<h2 class="sec">已訂</h2><p class="muted">剔低表示確認信已在手機，飛機模式打得開。</p>' + booked.map(ticketCard).join('');
+    body += '<h2 class="sec">酒店電話</h2>' + hotelCard('london', '倫敦') + hotelCard('york', '約克') + hotelCard('manchester', '曼城');
+    body += `<section class="panel"><h3>放上手機</h3><p>這份是單一檔案，行程、步驟同清單已寫在裡面。用 Safari 打開就看得。飛機模式仍然看得。</p><p>天氣要有網。載入過一次，離線會顯示上次的溫度。</p><p>裡面有酒店同車廂，所以沒有放到公開網上。iPhone 對本地檔案未必可以加入主畫面，把這個 Safari 分頁留住即可。</p><p class="muted">檔案位置：文件夾 uk-trip-2027 / index.html</p><button type="button" class="textbtn" data-reset>清除這部手機上的剔選同筆記</button></section>`;
+  }
+  return shell('list', body);
+}
+
+function render(scroll) {
+  const app = document.getElementById('app');
+  try {
+    const h = parseHash();
+    const online = navigator.onLine ? '' : netBar();
+    let html = '';
+    if (h.page === 'home') html = renderHome();
+    else if (h.page === 'day') html = renderDay(h.day);
+    else if (h.page === 'steps') html = renderSteps(h.day);
+    else html = renderList(h.tab);
+    if (h.page !== 'home') html = online + html.replace(netBar(), '');
+    app.innerHTML = html;
+    refreshWxDom();
+    if (scroll) window.scrollTo(0, 0);
+  } catch (err) {
+    app.innerHTML = `<pre class="err">${esc(err.message)}</pre>`;
+  }
+}
+
+function exportNotes() {
+  const lines = ['英國 2027 我寫低的資料'];
+  lines.push('哈利波特入場：' + (store.fields.hpTime || '未填'));
+  lines.push('約克到 Victoria：' + (store.fields.yorkArrive || '未填'));
+  lines.push('球票座位：' + (store.fields.matchSeat || '未填'));
+  lines.push('導賞時間：' + (store.fields.tourTime || '未填'));
+  DAYS.forEach(day => {
+    ['breakfast', 'lunch', 'dinner'].forEach((key, i) => {
+      const name = ['早餐', '午餐', '晚餐'][i];
+      if (day.mealPlan[key] === 'open') {
+        lines.push(`${Number(day.date.slice(5, 7))}月${Number(day.date.slice(8))}日 ${name}：${(store.meals[day.id + '-' + key] || '').trim() || '未定'}`);
+      }
+    });
+  });
+  return lines.join('\n');
+}
+async function copyText(text, btn) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  if (!btn) return;
+  const old = btn.textContent;
+  btn.textContent = '已複製';
+  setTimeout(() => { btn.textContent = old; }, 1200);
+}
+
+document.getElementById('app').addEventListener('click', async (e) => {
+  const stepBtn = e.target.closest('[data-step]');
+  if (stepBtn) {
+    const id = stepBtn.dataset.step;
+    store.steps[id] = !store.steps[id];
+    saveStore();
+    render(false);
+    return;
+  }
+  const ticketBtn = e.target.closest('[data-ticket]');
+  if (ticketBtn) {
+    const id = ticketBtn.dataset.ticket;
+    store.tickets[id] = !store.tickets[id];
+    saveStore();
+    render(false);
+    return;
+  }
+  const copyBtn = e.target.closest('[data-copy]');
+  if (copyBtn) { copyText(copyBtn.dataset.copy, copyBtn); return; }
+  if (e.target.closest('[data-copy-meals]')) { copyText(exportNotes(), e.target.closest('[data-copy-meals]')); return; }
+  if (e.target.closest('[data-reset]')) {
+    if (confirm('清除這部手機上記下的剔選、餐廳同時間？行程本身會保留。')) {
+      localStorage.removeItem(KEY);
+      store = { steps: {}, tickets: {}, meals: {}, fields: {} };
+      render(false);
+    }
+  }
+});
+document.getElementById('app').addEventListener('input', (e) => {
+  const el = e.target;
+  if (el.dataset.meal) {
+    store.meals[el.dataset.meal] = el.value;
+    saveStore();
+    const flag = el.closest('.meal').querySelector('.flag');
+    if (flag) {
+      const empty = !el.value.trim();
+      flag.textContent = empty ? '未定' : '已寫';
+      flag.className = 'flag ' + (empty ? 'open' : 'ok');
+    }
+  }
+  if (el.dataset.field) {
+    store.fields[el.dataset.field] = el.value;
+    saveStore();
+  }
+});
+document.getElementById('app').addEventListener('change', (e) => {
+  if (e.target.dataset.field) render(false);
+});
+window.addEventListener('hashchange', () => render(true));
+window.addEventListener('online', () => loadWeather(true));
+window.addEventListener('offline', () => render(false));
+
+loadStore();
+render(false);
+loadWeather(false);
+</script>
+</body>
+</html>
